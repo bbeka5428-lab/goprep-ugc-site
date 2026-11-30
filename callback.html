@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IELTS Drafts Uploader — connected</title>
+<style>
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#140e2a;color:#eee;line-height:1.55}
+  main{max-width:720px;margin:0 auto;padding:48px 20px}
+  textarea{width:100%;height:90px;background:#211845;color:#fff;border:1px solid #5a4a9a;border-radius:10px;padding:10px;font-family:monospace}
+  button{background:#fe2c55;color:#fff;border:0;font-weight:700;padding:12px 22px;border-radius:10px;margin-top:10px;cursor:pointer}
+  .err{color:#ff8a8a}
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title">TikTok connected ✅</h1>
+  <div id="ok">
+    <p>Copy this one-time authorization code and paste it into the GitHub Actions workflow <b>«TikTok: подключить аккаунт»</b> within a few minutes. It expires quickly and works only once.</p>
+    <p>Скопируйте этот одноразовый код и вставьте его в GitHub → Actions → «TikTok: подключить аккаунт» → Run workflow. Код действует несколько минут.</p>
+    <textarea id="code" readonly></textarea>
+    <button id="copy">Copy / Скопировать</button>
+  </div>
+  <p id="error" class="err"></p>
+  <p><a href="index.html" style="color:#c9b8ff">← Back</a></p>
+</main>
+<script>
+  const q = new URLSearchParams(location.search);
+  let expected = null;
+  try { expected = sessionStorage.getItem("tt_state"); } catch (_) {}
+  if (q.get("error")) {
+    document.getElementById("title").textContent = "Not connected";
+    document.getElementById("ok").style.display = "none";
+    document.getElementById("error").textContent = "TikTok returned: " + q.get("error") + " " + (q.get("error_description") || "");
+  } else if (!q.get("code") || (expected && q.get("state") !== expected)) {
+    document.getElementById("title").textContent = "Not connected";
+    document.getElementById("ok").style.display = "none";
+    document.getElementById("error").textContent = "No valid authorization code. Start again from the home page.";
+  } else {
+    document.getElementById("code").value = q.get("code");
+    history.replaceState(null, "", location.pathname);  // remove the code from the address bar
+  }
+  document.getElementById("copy").addEventListener("click", () => {
+    const t = document.getElementById("code"); t.select();
+    navigator.clipboard && navigator.clipboard.writeText(t.value);
+  });
+</script>
+</body>
+</html>
